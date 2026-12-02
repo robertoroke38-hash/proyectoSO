@@ -1,0 +1,1377 @@
+/* BLOQUE 01 · FUENTE Y VARIABLES COMPARTIDAS
+   Carga la tipografía local y reúne la paleta, los bordes y el suavizado. Cambia estos valores para ajustar el tema. */
+@font-face {
+    font-family: "Chakra Petch";
+    src: url("../assets/fonts/chakra-petch-600.ttf") format("truetype");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: dark;
+    --fondo: #0a0b19;
+    --fondo-campo: #0f1124;
+    --borde: #343750;
+    --borde-campo: #73789b;
+    --superficie: #191b33;
+    --texto: #f0efff;
+    --texto-secundario: #b2b4ce;
+    --acento: #b9b4ff;
+    --acento-azul: #98baff;
+    --tinta-acento: #181430;
+    --peligro: #ffada8;
+    --radio: 14px;
+    --suavizado: cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 16px;
+    background: var(--fondo);
+    color: var(--texto);
+    accent-color: var(--acento);
+}
+
+/* BLOQUE 02 · BASE, ACCESIBILIDAD Y UTILIDADES
+   Normaliza medidas, conserva el foco visible y define iconos, ancho común y contenido solo para lectores de pantalla. */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 24px;
+}
+
+body {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 5% 8%, #623ea52e, transparent 43%), radial-gradient(ellipse at 95% 17%, #3453ad33, transparent 45%), var(--fondo);
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(430px circle at var(--luz-x, 70%) var(--luz-y, 15%), #9080ff17, transparent 75%);
+}
+
+button, input, textarea {
+    font: inherit;
+}
+
+button, a, input, textarea, summary {
+    -webkit-tap-highlight-color: transparent;
+    outline-offset: 5px;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+a {
+    color: inherit;
+    text-underline-offset: 5px;
+}
+
+:focus-visible {
+    outline: 2px solid var(--acento);
+}
+
+::selection {
+    background: var(--acento);
+    color: var(--tinta-acento);
+}
+
+textarea, input {
+    caret-color: var(--acento);
+}
+
+textarea {
+    scrollbar-color: #61658d var(--fondo-campo);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+h1, h2, h3, p, figure {
+    margin: 0;
+}
+
+h1, h2, h3 {
+    text-wrap: balance;
+}
+
+button, .boton, label {
+    touch-action: manipulation;
+}
+
+.ancho-pagina {
+    width: min(1240px, calc(100% - 80px));
+    margin-inline: auto;
+}
+
+.icono {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.biblioteca-iconos {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.solo-lectores {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.enlace-saltar {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    padding: 14px 20px;
+    background: var(--acento);
+    color: var(--tinta-acento);
+    transform: translateY(-160%);
+    z-index: 10;
+    border-radius: 8px;
+}
+
+.enlace-saltar:focus {
+    transform: translateY(0);
+}
+
+/* BLOQUE 03 · CABECERA Y NAVEGACIÓN
+   Alinea marca, enlaces y control de movimiento; añade indicaciones al pasar el cursor o navegar con teclado. */
+.cabecera-sitio {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 88px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.cabecera-sitio::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 35%;
+    height: 1px;
+    background: linear-gradient(90deg, #b9b4ff80, #98baff40, transparent);
+    pointer-events: none;
+}
+
+.marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    font-family: "Chakra Petch", sans-serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    text-decoration: none;
+}
+
+.simbolo-marca {
+    color: var(--acento);
+    width: 30px;
+    height: 34px;
+}
+
+.marca-secundaria {
+    color: #d0d0e8;
+}
+
+.navegacion-principal {
+    display: flex;
+    gap: 32px;
+}
+
+.navegacion-principal a {
+    position: relative;
+    color: var(--texto-secundario);
+    font-size: 0.9rem;
+    text-decoration: none;
+    padding-block: 15px;
+    transition: color 180ms;
+}
+
+.navegacion-principal a::after {
+    content: "";
+    position: absolute;
+    bottom: 6px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--acento-azul);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms var(--suavizado);
+}
+
+.navegacion-principal a:is(:hover, :focus-visible)::after {
+    transform: scaleX(1);
+}
+
+.navegacion-principal a:hover {
+    color: var(--acento);
+}
+
+.control-movimiento {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: #23244366;
+    color: var(--texto-secundario);
+    padding: 9px 12px;
+    font-size: 0.8rem;
+    min-height: 40px;
+    transition: border-color 180ms, background 180ms;
+}
+
+.control-movimiento:hover {
+    color: var(--texto);
+    border-color: #797aa6;
+    background: #2a2c4b;
+}
+
+.control-movimiento .icono {
+    width: 15px;
+    height: 15px;
+}
+
+#motion-state {
+    color: var(--texto);
+}
+
+/* BLOQUE 04 · PRESENTACIÓN DEL PROYECTO
+   Distribuye el texto inicial y la escena sin ocultar la tarea principal del formulario. */
+.presentacion {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    align-items: center;
+    gap: 32px;
+    padding-block: 38px 32px;
+}
+
+h1 {
+    font-family: "Chakra Petch", sans-serif;
+    font-size: clamp(2.65rem, 4.2vw, 3.6rem);
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+}
+
+h1 span {
+    color: var(--acento);
+}
+
+.texto-presentacion > p {
+    color: var(--texto-secundario);
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-top: 18px;
+    max-width: 64ch;
+}
+
+.texto-presentacion strong {
+    color: var(--texto);
+    font-weight: 600;
+}
+
+.nota-local {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    font-size: 0.8rem;
+    color: #bebcde;
+}
+
+.nota-local .icono {
+    color: var(--acento);
+    width: 16px;
+    height: 16px;
+}
+
+/* BLOQUE 05 · PROFUNDIDAD Y ALTERNATIVA AL RENDER 3D
+   Da perspectiva al entorno del canvas. La alternativa CSS sigue visible si Three.js no puede iniciar. */
+.contenedor-escena {
+    position: relative;
+    height: 260px;
+    perspective: 800px;
+    isolation: isolate;
+}
+
+.contenedor-escena::before {
+    content: "";
+    position: absolute;
+    inset: 10% 3% 1%;
+    background: radial-gradient(ellipse at 35% 45%, #8e61e021, transparent 64%), radial-gradient(ellipse at 75% 60%, #4b7cce1f, transparent 68%);
+    mask-image: radial-gradient(ellipse, #000 25%, transparent 70%);
+    pointer-events: none;
+}
+
+#security-scene {
+    width: 100%;
+    height: 100%;
+    display: block;
+    position: relative;
+    z-index: 1;
+}
+
+.plataforma-escena {
+    position: absolute;
+    width: 73%;
+    height: 55%;
+    left: 14%;
+    bottom: -14%;
+    border: 1px solid #aba4ff40;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, #748dff20, transparent 68%);
+    transform: rotateX(calc(70deg + var(--inclinacion-y, 0deg))) rotateZ(calc(-20deg + var(--inclinacion-x, 0deg)));
+    transform-style: preserve-3d;
+    pointer-events: none;
+}
+
+.plataforma-escena::before {
+    content: "";
+    position: absolute;
+    inset: 16%;
+    border: 1px dashed #aaa4ed30;
+    border-radius: inherit;
+    transform: translateZ(4px);
+}
+
+.contenedor-escena figcaption {
+    position: absolute;
+    bottom: -9px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #aaa9c8;
+    font-size: 0.75rem;
+    pointer-events: none;
+}
+
+.alternativa-escena {
+    position: absolute;
+    inset: 35px 20%;
+    display: grid;
+    place-items: center;
+    transform-style: preserve-3d;
+}
+
+.nucleo-alternativo {
+    width: 114px;
+    height: 114px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #c3a5ff88, #344780);
+    transform: rotateX(23deg) rotateY(-32deg) rotateZ(18deg);
+    box-shadow: 16px 24px 36px #0005;
+}
+
+.orbita-alternativa {
+    position: absolute;
+    width: 205px;
+    height: 205px;
+    border: 1px solid #a4b3ff66;
+    border-radius: 50%;
+    transform: rotateX(62deg) rotateZ(-25deg);
+}
+
+.contenedor-escena[data-ready="true"] .alternativa-escena {
+    display: none;
+}
+
+/* BLOQUE 06 · SUPERFICIE Y SELECTOR DE OPERACIÓN
+   Construye el panel de vidrio y los estados de selección, conservando el acceso al formulario. */
+.area-trabajo {
+    position: relative;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    background: radial-gradient(500px circle at var(--reflejo-x, 40%) var(--reflejo-y, 0%), #b398ff0d, transparent 70%), linear-gradient(115deg, #211c37f2, #131c34f5);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    overflow: hidden;
+    scroll-margin-top: 24px;
+    transition: border-color 220ms;
+}
+
+.area-trabajo:focus-within {
+    border-color: #6f6e9c;
+}
+
+.area-trabajo::before {
+    content: "";
+    position: absolute;
+    height: 1px;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: radial-gradient(ellipse at var(--reflejo-x, 50%) 50%, #c9baffb0, #98baff40 40%, transparent 75%);
+    pointer-events: none;
+}
+
+.barra-herramientas {
+    padding: 16px 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--borde);
+    gap: 16px;
+}
+
+.selector-modo {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    margin: 0;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: #0e1021cc;
+}
+
+.selector-modo label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 10px 23px;
+    color: var(--texto-secundario);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 180ms, color 180ms;
+}
+
+.selector-modo label:hover {
+    color: var(--texto);
+}
+
+.selector-modo input:checked + label {
+    color: #ddd7ff;
+    background: linear-gradient(120deg, #51407588, #33477c88);
+}
+
+.selector-modo input:focus-visible + label {
+    outline: 2px solid var(--acento);
+    outline-offset: 3px;
+}
+
+.selector-modo input:disabled + label {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.selector-modo .icono {
+    width: 17px;
+    height: 17px;
+}
+
+.algoritmo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "Chakra Petch", sans-serif;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: #c0c3eb;
+    letter-spacing: 0.025em;
+    white-space: nowrap;
+}
+
+.algoritmo .icono {
+    width: 16px;
+    height: 16px;
+    color: var(--acento);
+}
+
+/* BLOQUE 07 · EDITORES Y ENTRADA DE TEXTO
+   Organiza entrada y resultado; diferencia foco, arrastre de archivos, ayudas y acciones de edición. */
+.cuadricula-editores {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.panel-entrada, .panel-resultado {
+    min-width: 0;
+    padding: 24px 26px;
+}
+
+.panel-entrada {
+    transition: background 180ms;
+}
+
+.panel-entrada.arrastrando {
+    background: #b9b4ff15;
+    outline: 2px dashed var(--acento);
+    outline-offset: -8px;
+}
+
+.cabecera-editor {
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 13px;
+}
+
+.cabecera-editor > label, .etiqueta-contrasena > label {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.panel-resultado {
+    border-left: 1px solid var(--borde);
+    background: #0c133038;
+    display: flex;
+    flex-direction: column;
+    transition: background 250ms;
+}
+
+.panel-resultado.con-resultado {
+    background: #20245055;
+}
+
+.estado-resultado {
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+    text-align: right;
+}
+
+.panel-resultado.con-resultado .estado-resultado {
+    color: var(--acento);
+}
+
+.campo-texto {
+    border: 1px solid var(--borde-campo);
+    border-radius: 9px;
+    background: var(--fondo-campo);
+    overflow: hidden;
+    transition: border-color 180ms;
+}
+
+.campo-texto:focus-within {
+    border-color: var(--acento);
+    outline: 1px solid var(--acento);
+}
+
+textarea {
+    display: block;
+    color: var(--texto);
+    line-height: 1.65;
+    resize: vertical;
+}
+
+#source-text {
+    width: 100%;
+    min-height: 174px;
+    height: 174px;
+    max-height: 450px;
+    border: 0;
+    background: transparent;
+    padding: 16px;
+    outline: none;
+    font-size: 1rem;
+}
+
+textarea::placeholder, input::placeholder {
+    color: #a7abc8;
+    opacity: 1;
+}
+
+.pie-campo-texto {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--borde);
+    background: #171a30;
+}
+
+#character-count {
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.acciones-texto {
+    display: flex;
+    gap: 17px;
+}
+
+.boton-texto {
+    background: none;
+    border: 0;
+    color: var(--acento);
+    font-size: 0.875rem;
+    padding: 4px 0;
+    min-height: 32px;
+    text-underline-offset: 4px;
+}
+
+.boton-texto:hover {
+    text-decoration: underline;
+}
+
+.boton-texto:disabled {
+    color: var(--texto-secundario);
+    opacity: 0.5;
+    text-decoration: none;
+}
+
+.ayuda-campo {
+    color: var(--texto-secundario);
+    line-height: 1.55;
+    font-size: 0.875rem;
+    margin-top: 9px;
+}
+
+.informacion-archivo {
+    color: #c6c0e9;
+    overflow-wrap: anywhere;
+    font-size: 0.8rem;
+    margin-top: 8px;
+}
+
+/* BLOQUE 08 · PRESENTACIÓN DE LOS CONTEOS
+   Distribuye caracteres, palabras, letras, números y especiales en una lista semántica de datos. */
+.analisis-texto {
+    margin-top: 20px;
+    padding-top: 17px;
+    border-top: 1px solid var(--borde);
+}
+
+.cabecera-analisis {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.cabecera-analisis h3 {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.cabecera-analisis > span {
+    color: var(--texto-secundario);
+    font-size: 0.75rem;
+    text-align: right;
+}
+
+.estadisticas-texto {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px 12px;
+    margin: 0;
+}
+
+.estadisticas-texto > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 5px;
+    min-width: 0;
+}
+
+.estadisticas-texto dt {
+    color: var(--texto-secundario);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.estadisticas-texto dd {
+    margin: 0;
+    color: var(--acento);
+    font-size: 1.25rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.analisis-texto .ayuda-campo {
+    margin-top: 13px;
+    font-size: 0.8rem;
+}
+
+/* BLOQUE 09 · CAMPO DE CONTRASEÑA
+   Alinea la etiqueta, el campo y el botón de visibilidad; resalta entradas inválidas. */
+.seccion-contrasena {
+    margin-top: 23px;
+}
+
+.etiqueta-contrasena {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.etiqueta-contrasena > span {
+    font-size: 0.8rem;
+    color: var(--texto-secundario);
+}
+
+.campo-contrasena {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-left: 13px;
+    min-height: 48px;
+    border: 1px solid var(--borde-campo);
+    border-radius: 8px;
+    background: var(--fondo-campo);
+}
+
+.campo-contrasena > .icono {
+    width: 16px;
+    height: 16px;
+    color: var(--texto-secundario);
+}
+
+.campo-contrasena:focus-within {
+    outline: 1px solid var(--acento);
+    border-color: var(--acento);
+}
+
+.campo-contrasena input {
+    min-width: 0;
+    width: 100%;
+    padding: 12px 0;
+    border: 0;
+    background: transparent;
+    color: var(--texto);
+    outline: none;
+    font-size: 1rem;
+}
+
+.campo-contrasena:has(input[aria-invalid="true"]), .campo-texto:has(textarea[aria-invalid="true"]) {
+    border-color: var(--peligro);
+}
+
+.boton-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--texto-secundario);
+}
+
+.boton-icono:hover {
+    color: var(--texto);
+}
+
+/* BLOQUE 10 · BOTONES Y AVISOS
+   Comparte medidas y estados entre acciones. El reflejo del botón principal es decorativo y no recibe clics. */
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background 180ms, border-color 180ms, color 180ms, transform 180ms var(--suavizado);
+}
+
+.boton:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.boton-principal {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    margin-top: 23px;
+    min-height: 48px;
+    background: linear-gradient(110deg, #b9a5f5, #a3bcff);
+    color: var(--tinta-acento);
+}
+
+.boton-principal::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 20%, #fff8 50%, transparent 80%);
+    transform: translateX(-120%);
+    transition: transform 650ms var(--suavizado);
+    pointer-events: none;
+}
+
+.boton-principal:is(:hover, :focus-visible):not(:disabled)::before {
+    transform: translateX(120%);
+}
+
+.boton-principal:hover:not(:disabled) {
+    background: linear-gradient(110deg, #cbb9ff, #b8ccff);
+}
+
+.boton-principal:disabled {
+    background: #535773;
+    color: #e0def0;
+}
+
+.boton-secundario {
+    border-color: var(--borde-campo);
+    background: var(--superficie);
+    color: #deddf4;
+}
+
+.boton-secundario:hover:not(:disabled) {
+    background: #2c3050;
+    border-color: #8388b5;
+}
+
+.boton-secundario:disabled {
+    opacity: 0.42;
+}
+
+.boton-pequeno {
+    padding: 7px 11px;
+    min-height: 38px;
+    font-size: 0.875rem;
+}
+
+.boton-pequeno .icono {
+    width: 15px;
+    height: 15px;
+}
+
+.mensaje-error {
+    color: var(--peligro);
+    line-height: 1.6;
+    font-size: 0.85rem;
+    margin-top: 15px;
+    padding: 10px 13px;
+    border: 1px solid #ffada84d;
+    border-radius: 7px;
+    background: #a73c3c12;
+}
+
+/* BLOQUE 11 · LECTURA Y ACCIONES DEL RESULTADO
+   Distingue el estado vacío del texto disponible, con controles para copiar, descargar y reutilizar. */
+.contenido-resultado {
+    display: flex;
+    flex: 1;
+    min-height: 254px;
+}
+
+.estado-vacio {
+    width: 100%;
+    align-self: center;
+    padding: 25px 5px 32px;
+    text-align: center;
+}
+
+.candado-vacio {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 67px;
+    margin: 0 auto 18px;
+    color: #b1abea;
+    transform: perspective(500px) rotateY(-16deg) rotateX(8deg);
+}
+
+.candado-vacio .icono {
+    width: 47px;
+    height: 47px;
+    stroke-width: 1;
+}
+
+.estado-vacio h3 {
+    font-family: "Chakra Petch", sans-serif;
+    font-weight: 600;
+    font-size: 1.25rem;
+    color: #dbd7f2;
+}
+
+.estado-vacio p {
+    color: var(--texto-secundario);
+    font-size: 0.85rem;
+    line-height: 1.75;
+    margin-top: 12px;
+}
+
+.texto-resultado {
+    flex: 1;
+    width: 100%;
+    min-height: 254px;
+    padding: 16px;
+    border: 1px solid var(--borde-campo);
+    border-radius: 8px;
+    background: #0c1024;
+    color: #c3d3ff;
+    font-family: Consolas, "Liberation Mono", monospace;
+    font-size: 0.85rem;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+}
+
+.con-resultado .texto-resultado {
+    animation: aparicion-resultado 350ms var(--suavizado);
+}
+
+.area-trabajo[data-mode="decrypt"] .texto-resultado {
+    color: var(--texto);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    word-break: normal;
+}
+
+.nota-resultado {
+    color: var(--texto-secundario);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    margin-top: 18px;
+}
+
+.acciones-resultado {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.boton-reutilizar {
+    align-self: flex-start;
+    margin-top: 10px;
+    text-align: left;
+}
+
+/* BLOQUE 12 · ESTADO DE LA OPERACIÓN
+   Separa los mensajes de proceso del contenido editable y marca cuándo el formulario está ocupado. */
+.pie-area-trabajo {
+    padding: 14px 26px;
+    border-top: 1px solid var(--borde);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    background: #0e1024aa;
+}
+
+#status-message {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #c0bfdc;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+#status-message .icono {
+    width: 15px;
+    height: 15px;
+    color: #a7a6ce;
+}
+
+.etiqueta-local {
+    color: #aaaad4;
+    white-space: nowrap;
+    font-size: 0.75rem;
+}
+
+[aria-busy="true"] #process-button .icono {
+    animation: procesando 1.5s ease-in-out infinite;
+}
+
+/* BLOQUE 13 · AYUDA PLEGABLE Y PIE
+   Presenta información secundaria sin interrumpir la operación y mantiene un cierre coherente. */
+.seccion-ayuda {
+    margin-top: 22px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.seccion-ayuda summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0 22px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.85rem;
+    color: #c9c7e2;
+}
+
+.seccion-ayuda summary::-webkit-details-marker {
+    display: none;
+}
+
+.seccion-ayuda summary > span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.seccion-ayuda summary .icono {
+    width: 17px;
+    height: 17px;
+    color: #b0afcf;
+}
+
+.seccion-ayuda[open] .indicador-desplegable {
+    transform: rotate(180deg);
+}
+
+.contenido-ayuda {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 36px;
+    padding-block: 4px 27px;
+}
+
+.contenido-ayuda h2 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.contenido-ayuda p {
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: var(--texto-secundario);
+}
+
+.pie-sitio {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 23px 30px;
+    font-size: 0.75rem;
+    color: #a6aac6;
+}
+
+.pie-sitio > :first-child {
+    font-family: "Chakra Petch", sans-serif;
+    font-weight: 600;
+    color: #c0bfdf;
+}
+
+/* BLOQUE 14 · ANIMACIONES DE ESTADO
+   Confirma visualmente el procesamiento y la aparición del resultado, sin retrasar su lectura. */
+@keyframes procesando {
+    50% {
+        opacity: 0.3;
+    }
+
+}
+
+@keyframes aparicion-resultado {
+    from {
+        opacity: 0.6;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+/* BLOQUE 15 · ADAPTACIÓN A PANTALLAS
+   Ajusta columnas, tamaños y espacios según el ancho; en móvil los paneles se apilan. */
+@media (min-width: 1600px) {
+    .presentacion {
+        padding-block: 44px 38px;
+    }
+
+}
+
+@media (max-width: 1000px) {
+    .ancho-pagina {
+        width: calc(100% - 48px);
+    }
+
+    .navegacion-principal {
+        gap: 20px;
+    }
+
+    .presentacion {
+        grid-template-columns: 1.3fr 0.7fr;
+        gap: 0;
+    }
+
+    .salto-escritorio {
+        display: none;
+    }
+
+    .panel-entrada, .panel-resultado {
+        padding: 22px;
+    }
+
+    .pie-campo-texto {
+        padding-inline: 11px;
+    }
+
+    .acciones-texto {
+        gap: 12px;
+    }
+
+    .estadisticas-texto {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 760px) {
+    .ancho-pagina {
+        width: calc(100% - 36px);
+    }
+
+    .cabecera-sitio {
+        min-height: 76px;
+        gap: 12px;
+    }
+
+    .marca {
+        font-size: 1.15rem;
+        gap: 8px;
+    }
+
+    .simbolo-marca {
+        width: 25px;
+    }
+
+    .navegacion-principal {
+        display: none;
+    }
+
+    .control-movimiento {
+        font-size: 0.75rem;
+        padding-inline: 10px;
+    }
+
+    #motion-state {
+        display: none;
+    }
+
+    .presentacion {
+        position: relative;
+        grid-template-columns: 1fr;
+        padding-block: 33px 25px;
+    }
+
+    .texto-presentacion {
+        position: relative;
+        z-index: 2;
+    }
+
+    h1 {
+        font-size: clamp(2.1rem, 6.5vw, 3rem);
+    }
+
+    .texto-presentacion > p {
+        max-width: 45ch;
+        font-size: 0.95rem;
+    }
+
+    .contenedor-escena {
+        height: 180px;
+        width: 235px;
+        position: absolute;
+        right: -8px;
+        top: -8px;
+        opacity: 0.24;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .contenedor-escena figcaption {
+        display: none;
+    }
+
+    .texto-presentacion > p, .nota-local {
+        max-width: 100%;
+    }
+
+    .barra-herramientas {
+        padding: 14px 16px;
+        gap: 9px;
+    }
+
+    .selector-modo label {
+        padding: 9px 15px;
+        font-size: 0.8rem;
+        gap: 6px;
+    }
+
+    .algoritmo {
+        font-size: 0.75rem;
+    }
+
+    .algoritmo .icono {
+        display: none;
+    }
+
+    .cuadricula-editores {
+        grid-template-columns: 1fr;
+    }
+
+    .panel-entrada, .panel-resultado {
+        padding: 21px 18px;
+    }
+
+    .panel-resultado {
+        border-left: 0;
+        border-top: 1px solid var(--borde);
+    }
+
+    .contenido-resultado, .texto-resultado {
+        min-height: 205px;
+    }
+
+    .estado-vacio {
+        padding-block: 20px;
+    }
+
+    .acciones-resultado > .boton {
+        flex: 1;
+    }
+
+    .pie-area-trabajo {
+        padding: 13px 18px;
+    }
+
+    .etiqueta-local {
+        display: none;
+    }
+
+    .contenido-ayuda {
+        grid-template-columns: 1fr;
+        gap: 23px;
+    }
+
+    .pie-sitio {
+        font-size: 0.7rem;
+    }
+
+}
+
+@media (max-width: 380px) {
+    .ancho-pagina {
+        width: calc(100% - 24px);
+    }
+
+    .control-movimiento > span {
+        display: none;
+    }
+
+    .control-movimiento .icono {
+        width: 18px;
+        height: 18px;
+    }
+
+    .selector-modo label {
+        padding-inline: 10px;
+    }
+
+    .selector-modo .icono {
+        display: none;
+    }
+
+    .panel-entrada, .panel-resultado {
+        padding-inline: 14px;
+    }
+
+    .acciones-texto {
+        gap: 9px;
+    }
+
+    .pie-campo-texto {
+        flex-wrap: wrap;
+    }
+
+    .boton-texto {
+        font-size: 0.8rem;
+    }
+
+    .pie-sitio {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+}
+
+/* BLOQUE 16 · REDUCCIÓN Y PAUSA DEL MOVIMIENTO
+   Respeta la preferencia del sistema y el control de la cabecera, conservando el contenido funcional. */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    body::before {
+        display: none;
+    }
+
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+
+}
+
+html[data-motion="paused"] {
+    scroll-behavior: auto;
+}
+
+html[data-motion="paused"] body::before {
+    opacity: 0;
+}
+
+html[data-motion="paused"] .boton-principal::before {
+    display: none;
+}
+
+html[data-motion="paused"] *, html[data-motion="paused"] *::before, html[data-motion="paused"] *::after {
+    animation: none !important;
+}
